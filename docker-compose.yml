@@ -1,0 +1,52 @@
+services:
+  kanban_backend:
+    build:
+      context: ./kanban-backend
+      dockerfile: Dockerfile
+    container_name: kanban_backend
+    depends_on:
+      - db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://kanban_db:5432/kanban_db
+      - SPRING_DATASOURCE_USERNAME=kanban
+      - SPRING_DATASOURCE_PASSWORD=kanban
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    networks:
+      - kanban_network
+    ports:
+      - "8080:8080"
+
+  kanban_frontend:
+    build:
+      context: ./kanban-frontend
+      dockerfile: Dockerfile
+    container_name: kanban_frontend
+    depends_on:
+      - kanban_backend
+    networks:
+      - kanban_network
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8080/api
+
+  db:
+    image: postgres:15-alpine
+    container_name: kanban_db
+    environment:
+      - POSTGRES_USER=kanban
+      - POSTGRES_PASSWORD=kanban
+      - POSTGRES_DB=kanban_db
+    networks:
+      - kanban_network
+    ports:
+      - "5432:5432"
+    volumes:
+      - kanban_db_data:/var/lib/postgresql/data
+
+networks:
+  kanban_network:
+    driver: bridge
+
+volumes:
+  kanban_db_data:
